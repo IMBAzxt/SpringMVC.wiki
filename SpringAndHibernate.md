@@ -94,3 +94,57 @@
     <bean id="userService" class="com.zhengxuetao.springmvc.hbn.UserServiceImpl"/>
 </beans>
 ```
+
+2. 编写dao类和service类
+dao类
+```
+@Repository
+public class UserDAOImpl implements UserDAO {
+    @Override
+    public String getUserNameById(int id) {
+        String hql = "SELECT a.username FROM Users a WHERE a.id = ?";
+        Query query = getSession().createQuery(hql).setInteger(0, id);
+        return String.valueOf(query.uniqueResult());
+    }
+}
+```
+
+service 类
+
+```
+@Controller
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    UserDAO userDAO;
+
+    @Override
+    public String getUserNameById(int id) {
+        return userDAO.getUserNameById(id);
+    }
+
+    @Override
+    public void saveUser(Users user) {
+        userDAO.saveUser(user);
+    }
+
+}
+```
+
+3. 编写测试类
+```
+  @Test
+    public void testQuery() {
+        ApplicationContext context = new ClassPathXmlApplicationContext("classpath:spring.hbn.xml");
+        UserService userService = context.getBean("userService", UserService.class);
+        Users user = new Users();
+        user.setUsername("张三");
+        user.setPassword("111");
+        user.setPasswordSalt("222");
+        userService.saveUser(user);
+        assertEquals(userService.getUserNameById(1), "张三");
+    }
+```
+4. 测试发现数据库中存有该帐号，集合成功。
+
+## 集合SpringMVC
